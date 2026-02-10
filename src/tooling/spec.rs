@@ -31,6 +31,7 @@ pub type LLMToolHandler = Box<dyn Fn(ToolHandlerArgument) -> BoxFuture<'static, 
 impl FunctionParametersObject {
     pub fn json(&self) -> serde_json::Value {
         serde_json::json!({
+            "type": "object",
             "properties": self.properties.json(),
             "required": self.required
         })
