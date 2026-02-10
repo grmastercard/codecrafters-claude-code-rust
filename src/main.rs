@@ -18,6 +18,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let tools_manager = ToolsManager::new();
     let tools_specifications = tools_manager.json();
 
+    print!("Tools specifications: {}\n", serde_json::to_string_pretty(&tools_specifications).unwrap());
+
     let base_url = env::var("OPENROUTER_BASE_URL")
         .unwrap_or_else(|_| "https://openrouter.ai/api/v1".to_string());
 
