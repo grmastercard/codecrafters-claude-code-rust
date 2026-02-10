@@ -64,9 +64,15 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             if let Some(tool_call_function) = tool_call["function"].as_object() {
                 let tool_name = tool_call_function["name"].as_str().unwrap().to_string();
                 let arguments = tool_call_function["arguments"].as_str().unwrap();
-                print!("{}\n", arguments);
+                print!("{}\n", tool_call);
                 let output = tools_manager.execute(tool_name, serde_json::from_str(arguments).unwrap()).await;
-                print!("{}", output.unwrap());
+                 if let Some(output_value) = output {
+                    if let Some(content) = output_value.as_str() {
+                        print!("{}", content);
+                    } else {
+                        print!("{}", output_value);
+                    }
+                }
             }
         }           
     }
