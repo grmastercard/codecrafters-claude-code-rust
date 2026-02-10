@@ -59,10 +59,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     if let Some(tool_calls) = response["choices"][0]["message"]["tool_calls"].as_array() {
         for tool_call in tool_calls {
-            let tool_name = tool_call["name"].as_str().unwrap().to_string();
-            let arguments = tool_call["arguments"].as_object().unwrap();
-            let output = tools_manager.execute(tool_name, arguments.clone().to_owned()).await;
-            print!("{}", output.unwrap());
+            if let Some(tool_call_function) = tool_call["function"].as_object() {
+                let tool_name = tool_call_function["name"].as_str().unwrap().to_string();
+                let arguments = tool_call_function["arguments"].as_object().unwrap();
+                let output = tools_manager.execute(tool_name, arguments.clone().to_owned()).await;
+                print!("{}", output.unwrap());
+            }
         }           
     }
 
