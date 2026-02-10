@@ -52,7 +52,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     // TODO: Uncomment the lines below to pass the first stage
     if let Some(content) = response["choices"][0]["message"]["content"].as_str() {
-        println!("{}", content);
+        if !content.is_empty() {
+            println!("{}", content);
+        }
     }
 
     if let Some(tool_calls) = response["choices"][0]["message"]["tool_calls"].as_array() {
