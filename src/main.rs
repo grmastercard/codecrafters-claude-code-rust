@@ -2,6 +2,7 @@ use async_openai::{Client, config::OpenAIConfig};
 use clap::Parser;
 use serde_json::{Value, json};
 use std::{env, process};
+use codecrafters_claude_code::tooling::tools::read::Read;
 
 #[derive(Parser)]
 #[command(author, version, about)]
@@ -13,6 +14,10 @@ struct Args {
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args = Args::parse();
+
+    let tools_specifications = vec![
+        Read::new()
+    ];
 
     let base_url = env::var("OPENROUTER_BASE_URL")
         .unwrap_or_else(|_| "https://openrouter.ai/api/v1".to_string());
@@ -39,6 +44,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 }
             ],
             "model": "anthropic/claude-haiku-4.5",
+            "tools": tools_specifications.iter().map(|t| t.json()).collect::<Vec<_>>(),
         }))
         .await?;
 
