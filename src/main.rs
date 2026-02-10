@@ -55,16 +55,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         println!("{}", content);
     }
 
-    if let Some(tool_calls_str) = response["choices"][0]["message"]["tool_calls"].as_str() {
-        let tool_calls: Value = serde_json::from_str(tool_calls_str)?;
-        if let Value::Object(tool_calls) = tool_calls {
-            for tool_call in tool_calls.values() {
-                let tool_name = tool_call["name"].as_str().unwrap().to_string();
-                let arguments = tool_call["arguments"].as_object().unwrap();
-                let output = tools_manager.execute(tool_name, arguments.clone().to_owned()).await;
-                print!("{}", output.unwrap());
-            }           
-        }
+    if let Some(tool_calls) = response["choices"][0]["message"]["tool_calls"].as_array() {
+        for tool_call in tool_calls {
+            let tool_name = tool_call["name"].as_str().unwrap().to_string();
+            let arguments = tool_call["arguments"].as_object().unwrap();
+            let output = tools_manager.execute(tool_name, arguments.clone().to_owned()).await;
+            print!("{}", output.unwrap());
+        }           
     }
 
     Ok(())
