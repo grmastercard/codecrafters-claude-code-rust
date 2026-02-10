@@ -28,5 +28,11 @@ macro_rules! tool_specification {
                 })
             }
         }
+
+        impl crate::tooling::spec::LLMTool for $name {
+            fn json(&self) -> serde_json::Value {
+                self.json()
+            }
+        }
     };
 }

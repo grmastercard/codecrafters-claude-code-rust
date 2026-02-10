@@ -1,4 +1,9 @@
-use std::collections::HashMap;
+use std::{collections::HashMap, pin::Pin};
+
+
+pub trait LLMTool {
+    fn json(&self) -> serde_json::Value;
+}
 
 
 pub struct FunctionParametersObject {
@@ -16,6 +21,12 @@ pub struct FunctionParametersObjectPropertyObject {
 pub struct FunctionParametersObjectPropertiesObject{
     pub arguments: Vec<FunctionParametersObjectPropertyObject>
 }
+
+pub type ToolHandlerArgument = serde_json::Map<String, serde_json::Value>;
+
+pub type BoxFuture<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;
+
+pub type LLMToolHandler = Box<dyn Fn(ToolHandlerArgument) -> BoxFuture<'static, serde_json::Value> + Send + Sync>;
 
 impl FunctionParametersObject {
     pub fn json(&self) -> serde_json::Value {

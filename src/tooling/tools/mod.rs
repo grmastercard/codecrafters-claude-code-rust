@@ -1,1 +1,51 @@
+use std::collections::HashMap;
+
+use crate::tooling::{spec::{LLMTool, LLMToolHandler, ToolHandlerArgument}, tools::read::Read};
+
 pub mod read;
+
+
+fn boxed<F, Fut>(f: F) -> LLMToolHandler
+where
+    F: Fn(ToolHandlerArgument) -> Fut + Send + Sync + 'static,
+    Fut: Future<Output = serde_json::Value> + Send + 'static,
+{
+    Box::new(move |args| Box::pin(f(args)))
+}
+
+pub struct ToolsManager {
+    pub tools: Vec<Box<dyn LLMTool>>,
+    handlers: HashMap<String, LLMToolHandler>
+}
+
+impl ToolsManager {
+    pub fn new() -> Self {
+        let mut instance = Self {
+            tools: vec![ Box::new(Read::new())],
+            handlers: HashMap::new()
+        };
+
+        instance.register_handler("Read".to_string(), boxed(|args| async move {
+            let name = args["name"].as_str().unwrap();
+            serde_json::json!({ "hi": name })
+        }));
+
+        instance
+    }
+
+    pub fn json(&self) -> Vec<serde_json::Value> {
+        self.tools.iter().map(|t| t.json()).collect()
+    }
+
+    pub async fn execute(&self, tool_name: String, arguments: ToolHandlerArgument) -> Option<serde_json::Value> {
+        if let Some(handler) = self.handlers.get(tool_name.as_str()) {
+            Some(handler(arguments).await)
+        } else {
+            None
+        }
+    }
+
+    pub fn register_handler(&mut self, tool_name: String, handler: LLMToolHandler) {
+        self.handlers.insert(tool_name, handler);
+    }
+}
