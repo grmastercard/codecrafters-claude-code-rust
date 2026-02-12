@@ -13,8 +13,10 @@ pub fn bash(args: ToolHandlerArgument) -> BoxFuture<'static, serde_json::Value> 
                     .expect("Failed to execute command");
 
                 if !output.stdout.is_empty() {
+                    print!("stdout: {}", String::from_utf8_lossy(&output.stdout));
                     serde_json::Value::String(String::from_utf8_lossy(&output.stdout).to_string())
                 } else {
+                    print!("stderr: {}", String::from_utf8_lossy(&output.stderr));
                     serde_json::Value::String(String::from_utf8_lossy(&output.stderr).to_string())
                 }
             })
