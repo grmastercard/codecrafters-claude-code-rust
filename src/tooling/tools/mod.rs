@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use crate::tooling::{spec::{LLMTool, LLMToolHandler, ToolHandlerArgument}, tools::read::Read};
+use crate::tooling::{spec::{LLMTool, LLMToolHandler, ToolHandlerArgument}, tools::{read::Read, write::Write}};
 
 pub mod read;
 pub mod write;
@@ -22,7 +22,7 @@ pub struct ToolsManager {
 impl ToolsManager {
     pub fn new() -> Self {
         let mut instance = Self {
-            tools: vec![ Box::new(Read::new())],
+            tools: vec![ Box::new(Read::new()), Box::new(Write::new())],
             handlers: HashMap::new()
         };
 
