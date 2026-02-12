@@ -5,6 +5,7 @@ use crate::tooling::{spec::{LLMTool, LLMToolHandler, ToolHandlerArgument}, tools
 pub mod read;
 pub mod write;
 pub mod handlers;
+pub mod bash;
 
 fn boxed<F, Fut>(f: F) -> LLMToolHandler
 where
@@ -22,12 +23,16 @@ pub struct ToolsManager {
 impl ToolsManager {
     pub fn new() -> Self {
         let mut instance = Self {
-            tools: vec![ Box::new(Read::new()), Box::new(Write::new())],
+            tools: vec![ Box::new(Read::new()), 
+                         Box::new(Write::new()),
+                         Box::new(bash::Bash::new())
+            ],
             handlers: HashMap::new()
         };
 
         instance.register_handler("Read".to_string(), boxed(handlers::read::read_handler));
         instance.register_handler("Write".to_string(), boxed(handlers::write::write_handler));
+        instance.register_handler("Bash".to_string(), boxed(handlers::command::bash));
 
         instance
     }
