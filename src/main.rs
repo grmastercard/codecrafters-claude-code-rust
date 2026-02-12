@@ -36,9 +36,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         "role": "user",
         "content": args.prompt
     }));
-    let mut should_loop = true;
 
-    while should_loop {
+    loop {
         #[allow(unused_variables)]
         let response: Value = client
             .chat()
@@ -49,33 +48,35 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             }))
             .await?;
 
+        let assistant_message = response["choices"][0]["message"].clone();
+        messages.push(assistant_message.clone());
+
+
         // You can use print statements as follows for debugging, they'll be visible when running tests.
         eprintln!("Logs from your program will appear here!");
-
-        // TODO: Uncomment the lines below to pass the first stage
-        if let Some(content) = response["choices"][0]["message"]["content"].as_str() {
-            if !content.is_empty() {
-                println!("{}", content);
-            }
-        }
         
-        if let Some(tool_calls) = response["choices"][0]["message"]["tool_calls"].as_array() {
+        if let Some(tool_calls) = assistant_message["tool_calls"].as_array() {
             for tool_call in tool_calls {
                 if let Some(tool_call_function) = tool_call["function"].as_object() {
                     let tool_name = tool_call_function["name"].as_str().unwrap().to_string();
                     let arguments = tool_call_function["arguments"].as_str().unwrap();
                     let output = tools_manager.execute(tool_name, serde_json::from_str(arguments).unwrap()).await;
                     if let Some(output_value) = output {
-                        if let Some(content) = output_value.as_str() {
-                            print!("{}", content);
-                        } else {
-                            print!("{}", output_value);
-                        }
+                       messages.push(json!({
+                            "role": "tool",
+                            "tool_call_id": tool_call["id"].as_str().unwrap(),
+                            "content": output_value
+                       }));
                     }
                 }
             }           
         } else {
-            should_loop = false;
+            if let Some(content) = assistant_message["content"].as_str() {
+                if !content.is_empty() {
+                    println!("{}", content);
+                }
+            }
+            break;
         }
 
         messages.push(response["choices"][0]["message"].clone());
