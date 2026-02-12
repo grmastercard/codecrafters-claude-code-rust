@@ -3,7 +3,8 @@ use std::collections::HashMap;
 use crate::tooling::{spec::{LLMTool, LLMToolHandler, ToolHandlerArgument}, tools::read::Read};
 
 pub mod read;
-
+pub mod write;
+pub mod handlers;
 
 fn boxed<F, Fut>(f: F) -> LLMToolHandler
 where
@@ -25,18 +26,8 @@ impl ToolsManager {
             handlers: HashMap::new()
         };
 
-        instance.register_handler("Read".to_string(), boxed(|args| async move {
-            args.get("file_path")
-                .and_then(|v| v.as_str())
-                .map(|file_path| {
-                    let result = std::fs::read_to_string(file_path);
-                    match result {
-                        Ok(content) => serde_json::Value::String(content),
-                        Err(e) => serde_json::Value::String(format!("Error reading file: {}", e)),
-                    }
-                })
-                .unwrap_or_else(|| serde_json::Value::String("Missing 'file_path' argument".to_string()))
-        }));
+        instance.register_handler("Read".to_string(), boxed(handlers::read::read_handler));
+        instance.register_handler("Write".to_string(), boxed(handlers::write::write_handler));
 
         instance
     }
