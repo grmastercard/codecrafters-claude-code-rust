@@ -7,8 +7,14 @@ pub fn bash(args: ToolHandlerArgument) -> BoxFuture<'static, serde_json::Value> 
         args.get("command")
             .and_then(|v| v.as_str())
             .map(|command| {
-               let output = Command::new("sh")
-                    .arg(command)
+
+               let mut cmd = Command::new("sh");
+               let command_parts = command.split(" ");
+               for arg in command_parts {
+                cmd.arg(arg);
+               }
+
+               let output = cmd
                     .output()
                     .expect("Failed to execute command");
 
