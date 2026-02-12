@@ -78,8 +78,6 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
             break;
         }
-
-        messages.push(response["choices"][0]["message"].clone());
     }
     
 
